@@ -1,6 +1,12 @@
-import type { ExtensionMessage } from "../shared/types";
+import type { ExtensionMessage, Platform } from "../shared/types";
 
 const API_BASE = import.meta.env.VITE_CONTEXTOS_API_URL ?? "http://localhost:8787";
+const PLATFORM_URLS: Record<Exclude<Platform, "unknown">, string> = {
+  chatgpt: "https://chatgpt.com/",
+  claude: "https://claude.ai/new",
+  gemini: "https://gemini.google.com/app",
+  perplexity: "https://www.perplexity.ai/",
+};
 const SUPPORTED_HOSTS = [
   "chatgpt.com",
   "chat.openai.com",
@@ -13,11 +19,6 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
 });
 
-/**
- * Send a message to a supported AI tab. If the tab was already open when
- * the extension was installed/reloaded, its static content script may not
- * be present yet. Inject the packaged content script once and retry.
- */
 async function sendToContentScript<T>(tabId: number, message: unknown): Promise<T> {
   try {
     return await chrome.tabs.sendMessage(tabId, message) as T;
@@ -27,12 +28,7 @@ async function sendToContentScript<T>(tabId: number, message: unknown): Promise<
         !detail.includes("Could not establish connection")) {
       throw error;
     }
-
-    await chrome.scripting.executeScript({
-      target: { tabId },
-      files: ["content.js"],
-    });
-
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
     return await chrome.tabs.sendMessage(tabId, message) as T;
   }
 }
@@ -41,13 +37,45 @@ async function getSupportedActiveTab() {
   const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   const tab = tabs[0];
   if (!tab?.id || !tab.url) throw new Error("No active browser tab was found.");
-
   const host = new URL(tab.url).hostname;
   if (!SUPPORTED_HOSTS.includes(host)) {
     throw new Error("Open a ChatGPT, Claude, Gemini or Perplexity conversation tab first.");
   }
-
   return tab;
+}
+
+function waitForTabComplete(tabId: number, timeoutMs = 25000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      reject(new Error("The destination AI page took too long to load. Please try again."));
+    }, timeoutMs);
+    const onUpdated = (updatedTabId: number, changeInfo: chrome.tabs.TabChangeInfo) => {
+      if (updatedTabId === tabId && changeInfo.status === "complete") {
+        clearTimeout(timeout);
+        chrome.tabs.onUpdated.removeListener(onUpdated);
+        resolve();
+      }
+    };
+    chrome.tabs.onUpdated.addListener(onUpdated);
+  });
+}
+
+async function transferHandoff(
+  destination: Exclude<Platform, "unknown">,
+  handoffText: string,
+): Promise<void> {
+  const tab = await getSupportedActiveTab();
+  const destinationUrl = PLATFORM_URLS[destination];
+  const navigationComplete = waitForTabComplete(tab.id!);
+  await chrome.tabs.update(tab.id!, { url: destinationUrl, active: true });
+  await navigationComplete;
+
+  const result = await sendToContentScript<{ success: boolean; reason?: string }>(
+    tab.id!,
+    { type: "INSERT_PROMPT", prompt: handoffText },
+  );
+  if (!result?.success) throw new Error(result?.reason ?? "The handoff could not be inserted into the destination chat.");
 }
 
 chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
@@ -85,6 +113,13 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
         { type: "INSERT_PROMPT", prompt: message.prompt },
       ))
       .then((result) => sendResponse({ ok: result.success, error: result.reason }))
+      .catch((error: Error) => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
+
+  if (message.type === "TRANSFER_HANDOFF") {
+    transferHandoff(message.destination, message.handoffText)
+      .then(() => sendResponse({ ok: true }))
       .catch((error: Error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
