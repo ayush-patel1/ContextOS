@@ -85,4 +85,4 @@ npm test
 4. Portable: context is structured independently of any one LLM.
 5. Safe: never collect provider passwords, cookies or authentication tokens.
 
-See [docs/PRODUCT.md](docs/PRODUCT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
+Deployment instructions: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).\n\nSee [docs/PRODUCT.md](docs/PRODUCT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
