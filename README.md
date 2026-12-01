@@ -8,7 +8,8 @@ A privacy-first browser companion for improving rough prompts in place and carry
 
 - Chrome Manifest V3 side panel built with React, TypeScript and Vite.
 - In-page **Improve with ContextOS** control on supported AI sites.
-- ContextOS-managed prompt optimization through a server-side OpenAI API integration.
+- ContextOS-managed prompt optimization through Groq's OpenAI-compatible API.
+- Initial model: `openai/gpt-oss-120b`, configurable through `GROQ_MODEL`.
 - User-triggered visible conversation capture and editable Markdown handoffs.
 - Local handoff history stored in IndexedDB.
 - No account required for local capture and handoffs.
@@ -30,15 +31,17 @@ npm install
 cp apps/api/.env.example apps/api/.env
 ```
 
-Add your AI provider key to `apps/api/.env`:
+Create a GroqCloud API key and add it to `apps/api/.env`:
 
 ```env
-OPENAI_API_KEY=your_server_side_key
-OPENAI_MODEL=gpt-4o-mini
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b
 PORT=8787
 NODE_ENV=development
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
 ```
+
+Groq provides a free API tier with model-specific rate limits. Free access is quota-limited, not unlimited or guaranteed for a public launch. Check your Groq console for the current account limits. ContextOS returns a rate-limit response when Groq rejects a request.
 
 **Never commit `.env` or place provider API keys in extension code.** The `.env` file is ignored by Git.
 
@@ -67,8 +70,8 @@ npm test
 
 ## Current limitations
 
-- The API currently uses a server-managed OpenAI key. Prompt optimization requires the API to be running and configured.
-- The API currently has IP-based rate limiting, not account-based subscription quotas. Do not expose it as a public paid endpoint until authentication, usage accounting and abuse controls are implemented.
+- Prompt optimization requires a configured server-side Groq API key and available Groq quota.
+- The API currently has IP-based rate limiting, not account-based subscription quotas. Do not expose it as a public endpoint until authentication, usage accounting and abuse controls are implemented.
 - Conversation capture reads rendered page text. Provider DOM changes can affect capture quality.
 - Handoff extraction is best-effort. Review and edit every handoff before sharing.
 - Local handoff data is stored in browser IndexedDB and is not encrypted by ContextOS in this beta.
