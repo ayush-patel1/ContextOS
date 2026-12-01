@@ -7,6 +7,9 @@ import OpenAI from "openai";
 import { z } from "zod";
 
 const app = express();
+// Most production hosts place one trusted reverse proxy in front of the service.
+// Set TRUST_PROXY_HOPS=0 when running without a reverse proxy.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 const port = Number(process.env.PORT ?? 8787);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "http://localhost:5173")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
@@ -31,16 +34,21 @@ const schema = z.object({
 
 const groqApiKey = process.env.GROQ_API_KEY;
 const groq = groqApiKey
-  ? new OpenAI({ apiKey: groqApiKey, baseURL: "https://api.groq.com/openai/v1" })
+  ? new OpenAI({ apiKey: groqApiKey, baseURL: "https://api.groq.com/openai/v1", timeout: 30_000, maxRetries: 1 })
   : null;
 
 app.get("/health", (_req, res) => res.json({
   status: "ok",
   service: "contextos-api",
-  version: "0.2.0",
+  version: "0.3.0",
   aiProvider: "groq",
   aiConfigured: Boolean(groq)
 }));
+
+app.get("/health/ready", (_req, res) => {
+  if (!groq) return res.status(503).json({ status: "not_ready", reason: "AI provider is not configured." });
+  return res.json({ status: "ready", service: "contextos-api", aiProvider: "groq" });
+});
 
 app.post("/api/v1/prompts/optimize", async (req, res) => {
   const parsed = schema.safeParse(req.body);
@@ -84,6 +92,13 @@ app.post("/api/v1/prompts/optimize", async (req, res) => {
     console.error("Groq prompt optimization failed:", error instanceof Error ? error.message : "Unknown provider error");
     return res.status(502).json({ error: "ContextOS could not optimize this prompt right now. Please try again." });
   }
+});
+
+// Keep malformed JSON and rejected origins in a predictable JSON error format.
+app.use((error: Error & { status?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const status = error.status === 400 ? 400 : error.message.includes("Origin is not allowed") ? 403 : 500;
+  if (status === 500) console.error("ContextOS API request failed:", error.message);
+  return res.status(status).json({ error: status === 400 ? "Invalid JSON request body." : status === 403 ? "Origin is not allowed." : "Unexpected API error." });
 });
 
 app.listen(port, () => console.log(`ContextOS API listening on port ${port} (Groq)`));
