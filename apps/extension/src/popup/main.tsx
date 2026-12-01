@@ -1,4 +1,4 @@
-import React from "react";
+
 import{createRoot}from"react-dom/client";
 import{ArrowUpRight,Sparkles}from"lucide-react";
 import"./styles.css";
