@@ -1,38 +1,67 @@
 # ContextOS Product Requirements
 
-## Promise
-One workspace. Every AI. Zero lost context.
+## Positioning
+**One workspace. Every AI. Zero lost context.**
 
-## Initial users
-Developers, researchers, students and professionals who work across multiple AI assistants.
+ContextOS is a Chrome companion for people who work across multiple AI assistants. It improves prompts in place and moves an editable summary of ongoing work between supported assistants.
 
-## MVP
-### Prompt Studio
-- User enters a rough prompt in the side panel.
-- Quick, Smart and Expert modes.
-- ContextOS-managed AI optimization through the backend.
-- Original and optimized prompts remain visible.
-- User explicitly chooses to copy or insert the optimized prompt.
-- Local live hints work without an API key.
+## Primary users
+- Developers moving between AI coding assistants.
+- Researchers synthesizing information across multiple models.
+- Students and professionals who use more than one AI assistant in a working session.
 
-### Context Handoff
-- User explicitly captures the active supported AI page.
-- Capture visible page text only; no provider cookies or hidden authenticated APIs.
-- Generate a structured handoff with source, objective, excerpt, candidate constraints, candidate decisions, unresolved items and next step.
-- Heuristic extraction is labelled as potential, not confirmed.
-- User reviews and copies the handoff before opening a destination LLM.
+## Core MVP workflows
 
-### Local workspace
-- No account required for local features.
-- Local storage and project organization are default.
-- Cloud sync and subscriptions are later opt-in milestones.
+### 1. Prompt Intelligence
+1. User writes a prompt in a supported AI composer.
+2. User opens the ContextOS inline panel and chooses Prompt Intelligence.
+3. The prompt is sent to the ContextOS API for optimization.
+4. User reviews the proposed rewrite and applies it manually.
 
-## Non-goals
-- Automatic reading of every conversation.
+Modes: Quick, Smart and Expert. Prompt optimization requires hosted API availability and Groq quota.
+
+### 2. Context Transfer
+1. User opens ContextOS on a supported AI site.
+2. User chooses Context Transfer and explicitly captures the current page's rendered text.
+3. ContextOS creates an editable Markdown handoff.
+4. User chooses ChatGPT, Claude, Gemini or Perplexity.
+5. ContextOS navigates the same tab and inserts the handoff as a draft.
+6. User reviews and manually submits it in the destination assistant.
+
+Context transfer must never auto-submit a prompt. The capture is best-effort and must be previewed before sharing.
+
+### 3. Local workspace
+- No account required for local handoff capture and local history.
+- Handoff history stays in browser IndexedDB in the current beta.
+- Local handoffs and remote prompt optimization are separate data flows and must be explained separately.
+
+## Product principles
+1. **Local-first:** local features should not require an account.
+2. **Consent-first:** capture and remote optimization are explicit user actions.
+3. **User-controlled:** every handoff is editable; destination prompts are never auto-sent.
+4. **Portable:** handoffs are plain text/Markdown, not tied to one model.
+5. **Honest:** capture is best-effort; do not promise perfect context extraction or exact token savings.
+6. **Minimal permissions:** request only the browser permissions needed for supported workflows.
+
+## Current non-goals
+- Automatic background reading of conversations.
 - Automatic prompt submission.
-- Guaranteed exact context-window/token usage.
-- Background scraping of provider accounts.
-- Billing or team collaboration before core workflow validation.
+- Hidden access to provider cookies, tokens or private APIs.
+- Guaranteed exact token/context-window usage.
+- Account sync, team collaboration and paid subscriptions in the current beta.
 
-## Success metrics
-First successful optimization, first successful handoff, handoff completion rate, prompt acceptance, weekly active users, 30-day retention and reported context loss after switching models.
+## Product metrics
+- First successful prompt optimization.
+- First successful context capture and transfer.
+- Handoff completion rate.
+- Prompt acceptance/edit rate.
+- Weekly active users and 30-day retention.
+- Provider-specific capture/insert failure rate.
+- User-reported context loss after switching assistants.
+
+## Current known limitations
+- DOM-based capture may break when an AI provider changes its website.
+- Visible page text can contain unrelated UI content; users must review it.
+- Hosted optimization depends on the ContextOS API, Groq availability and model-specific quotas.
+- Current API rate limiting is process-local and not sufficient as a public abuse-control system.
+- No account, cloud sync, billing or encrypted local database is currently provided.
