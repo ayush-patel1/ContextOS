@@ -3,7 +3,7 @@
 ## Local setup
 - [ ] Node.js 20+ and npm.
 - [ ] Install workspace dependencies.
-- [ ] Add server-side provider key to apps/api/.env.
+- [ ] Add a server-side GroqCloud API key as GROQ_API_KEY in apps/api/.env.
 - [ ] Start API and extension dev servers.
 - [ ] Build extension and load apps/extension/dist in Chrome.
 
@@ -14,9 +14,9 @@
 - [ ] Add telemetry without conversation content.
 - [ ] Publish privacy policy and terms.
 - [ ] Add explicit data-processing disclosure.
-- [ ] Add authentication and per-user quotas before exposing managed AI APIs publicly.
+- [ ] Add authentication, per-user quotas and abuse controls before exposing managed AI APIs publicly.
 - [ ] Configure production CORS with exact extension ID and web origin.
-- [ ] Add provider usage budget alerts.
+- [ ] Check Groq model-specific free-tier limits and configure usage monitoring; do not assume free quotas are unlimited.
 - [ ] Review Chrome Web Store policies and AI provider terms.
 - [ ] Test extension packaging and clean installation.
 
