@@ -4,7 +4,12 @@
   "short_name": "ContextOS",
   "version": "0.2.0",
   "description": "Improve prompts and carry project context between AI platforms.",
-  "permissions": ["sidePanel", "activeTab", "tabs"],
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "tabs",
+    "scripting"
+  ],
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",
@@ -14,9 +19,17 @@
     "http://localhost:8787/*",
     "https://contextos-dwrc.onrender.com/*"
   ],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "Open ContextOS", "default_popup": "popup.html" },
-  "side_panel": { "default_path": "sidepanel.html" },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open ContextOS",
+    "default_popup": "popup.html"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -26,7 +39,9 @@
         "https://gemini.google.com/*",
         "https://www.perplexity.ai/*"
       ],
-      "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ]
