@@ -50,7 +50,7 @@ function waitForTabComplete(tabId: number, timeoutMs = 25000): Promise<void> {
       chrome.tabs.onUpdated.removeListener(onUpdated);
       reject(new Error("The destination AI page took too long to load. Please try again."));
     }, timeoutMs);
-    const onUpdated = (updatedTabId, changeInfo) => {
+    const onUpdated = (updatedTabId: number, changeInfo: { status?: string }) => {
       if (updatedTabId === tabId && changeInfo.status === "complete") {
         clearTimeout(timeout);
         chrome.tabs.onUpdated.removeListener(onUpdated);
