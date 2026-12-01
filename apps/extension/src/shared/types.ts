@@ -4,4 +4,4 @@ export interface ContextPackage { schemaVersion:"1.0"; title:string; sourcePlatf
 export type PromptMode = "quick" | "smart" | "expert";
 export interface OptimizePromptRequest { prompt:string; mode:PromptMode; taskType?:"general"|"coding"|"writing"|"research"|"analysis"; targetModel?:string; }
 export interface OptimizePromptResponse { originalPrompt:string; optimizedPrompt:string; improvements:string[]; warnings:string[]; }
-export type ExtensionMessage = {type:"CAPTURE_ACTIVE_TAB"} | {type:"INSERT_PROMPT";prompt:string} | {type:"OPEN_SIDE_PANEL"};
+export type ExtensionMessage = {type:"CAPTURE_ACTIVE_TAB"} | {type:"INSERT_PROMPT";prompt:string} | {type:"OPEN_SIDE_PANEL"} | {type:"OPTIMIZE_ACTIVE_PROMPT";prompt:string;mode?:PromptMode};
