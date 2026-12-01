@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState}from"react";
+import {useEffect,useMemo,useState} from "react";
 import{createRoot}from"react-dom/client";
 import{ArrowDownToLine,ArrowRightLeft,Check,Copy,Sparkles,WandSparkles}from"lucide-react";
 import type{CapturedConversation,ContextPackage,PromptMode}from"../shared/types";
