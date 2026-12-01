@@ -9,16 +9,16 @@
 
 ## Before beta invitations
 - [ ] Test capture on current ChatGPT, Claude, Gemini and Perplexity layouts.
-- [ ] Add adapter fixtures and regression tests.
-- [ ] Add IndexedDB persistence for saved projects and handoffs.
+- [ ] Add provider DOM fixtures and regression tests for all supported AI platforms.
+- [x] Add IndexedDB persistence for local handoff history.\n- [ ] Add project-level persistence and project organization.
 - [ ] Add telemetry without conversation content.
 - [ ] Publish privacy policy and terms.
 - [ ] Add explicit data-processing disclosure.
-- [ ] Add authentication, per-user quotas and abuse controls before exposing managed AI APIs publicly.
-- [ ] Configure production CORS with exact extension ID and web origin.
+- [ ] Add anonymous beta quotas backed by a durable store, or authentication and per-user quotas, before exposing managed AI APIs publicly. Current protection is process-local IP rate limiting only.
+- [ ] Configure production CORS with exact extension ID and API host permission; deployment steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
 - [ ] Check Groq model-specific free-tier limits and configure usage monitoring; do not assume free quotas are unlimited.
 - [ ] Review Chrome Web Store policies and AI provider terms.
-- [ ] Test extension packaging and clean installation.
+- [ ] Test extension packaging and clean installation.\n- [ ] Confirm GitHub Actions build and test jobs pass on the release commit.
 
 ## Before paid launch
 - [ ] Optional encrypted sync.
