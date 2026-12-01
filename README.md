@@ -2,18 +2,84 @@
 
 **One workspace. Every AI. Zero lost context.**
 
-A privacy-first browser companion for improving prompts and carrying useful working context between ChatGPT, Claude, Gemini and Perplexity.
+A privacy-first browser companion for improving rough prompts in place and carrying useful working context between ChatGPT, Claude, Gemini and Perplexity.
 
-## Status
-Initial public-beta foundation. The first milestone is a Chrome Manifest V3 side panel, user-triggered visible conversation capture, structured context handoffs and ContextOS-managed prompt optimization.
+## Current beta foundation
 
-## Principles
-- Local-first; no account required for local features.
-- Consent-first; users initiate capture and review before sharing.
-- Portable structured context, independent of any LLM.
-- Never collect provider passwords, cookies or session tokens.
+- Chrome Manifest V3 side panel built with React, TypeScript and Vite.
+- In-page **Improve with ContextOS** control on supported AI sites.
+- ContextOS-managed prompt optimization through a server-side OpenAI API integration.
+- User-triggered visible conversation capture and editable Markdown handoffs.
+- Local handoff history stored in IndexedDB.
+- No account required for local capture and handoffs.
 
-## Development
-Requires Node.js 20+ and npm 10+.
+## Repository layout
 
-See `docs/` for product, architecture and launch plans.
+- `apps/extension` — Chrome extension.
+- `apps/api` — managed prompt optimization API.
+- `docs` — product, architecture, privacy and launch notes.
+
+## Requirements
+
+Node.js 20+ and npm 10+.
+
+## Setup
+
+```bash
+npm install
+cp apps/api/.env.example apps/api/.env
+```
+
+Add your AI provider key to `apps/api/.env`:
+
+```env
+OPENAI_API_KEY=your_server_side_key
+OPENAI_MODEL=gpt-4o-mini
+PORT=8787
+NODE_ENV=development
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
+```
+
+**Never commit `.env` or place provider API keys in extension code.** The `.env` file is ignored by Git.
+
+## Run locally
+
+In terminal 1:
+
+```bash
+npm run dev:api
+```
+
+In terminal 2:
+
+```bash
+npm run dev:extension
+```
+
+The extension development command produces a watch build in `apps/extension/dist`. Load that folder from `chrome://extensions` with Developer mode enabled. After a rebuild, reload the extension from the Extensions page.
+
+For a clean production-style bundle:
+
+```bash
+npm run build
+npm test
+```
+
+## Current limitations
+
+- The API currently uses a server-managed OpenAI key. Prompt optimization requires the API to be running and configured.
+- The API currently has IP-based rate limiting, not account-based subscription quotas. Do not expose it as a public paid endpoint until authentication, usage accounting and abuse controls are implemented.
+- Conversation capture reads rendered page text. Provider DOM changes can affect capture quality.
+- Handoff extraction is best-effort. Review and edit every handoff before sharing.
+- Local handoff data is stored in browser IndexedDB and is not encrypted by ContextOS in this beta.
+- Account sync, billing, project memory and cross-device restore are future milestones.
+
+## Product principles
+
+1. Local-first: no account required for local features.
+2. Consent-first: users initiate capture and review output before sharing.
+3. Transparent: never claim exact provider token usage unless reliably exposed.
+4. Portable: context is structured independently of any one LLM.
+5. Safe: never collect provider passwords, cookies or authentication tokens.
+
+See [docs/PRODUCT.md](docs/PRODUCT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
