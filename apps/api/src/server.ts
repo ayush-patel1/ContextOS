@@ -29,12 +29,23 @@ const schema = z.object({
   targetModel: z.string().max(80).optional()
 });
 
-app.get("/health", (_req, res) => res.json({ status: "ok", service: "contextos-api", version: "0.1.0" }));
+const groqApiKey = process.env.GROQ_API_KEY;
+const groq = groqApiKey
+  ? new OpenAI({ apiKey: groqApiKey, baseURL: "https://api.groq.com/openai/v1" })
+  : null;
+
+app.get("/health", (_req, res) => res.json({
+  status: "ok",
+  service: "contextos-api",
+  version: "0.2.0",
+  aiProvider: "groq",
+  aiConfigured: Boolean(groq)
+}));
 
 app.post("/api/v1/prompts/optimize", async (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid prompt request.", details: parsed.error.flatten() });
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "Prompt optimization is not configured. The API owner must add the server-side provider key." });
+  if (!groq) return res.status(503).json({ error: "Groq is not configured. Add GROQ_API_KEY to the API environment." });
 
   const { prompt, mode, taskType, targetModel } = parsed.data;
   const modeInstruction = {
@@ -44,9 +55,8 @@ app.post("/api/v1/prompts/optimize", async (req, res) => {
   }[mode];
 
   try {
-    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    const completion = await client.chat.completions.create({
-      model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+    const completion = await groq.chat.completions.create({
+      model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [
@@ -65,9 +75,15 @@ app.post("/api/v1/prompts/optimize", async (req, res) => {
       warnings: Array.isArray(output.warnings) ? output.warnings.slice(0, 8) : []
     });
   } catch (error) {
-    console.error("Prompt optimization failed:", error instanceof Error ? error.message : "Unknown provider error");
+    const status = error instanceof OpenAI.APIError ? error.status : undefined;
+    if (status === 429) {
+      const retryAfter = error instanceof OpenAI.APIError ? error.headers?.get("retry-after") : null;
+      if (retryAfter) res.setHeader("Retry-After", retryAfter);
+      return res.status(429).json({ error: "Groq rate limit reached. Please wait and try again." });
+    }
+    console.error("Groq prompt optimization failed:", error instanceof Error ? error.message : "Unknown provider error");
     return res.status(502).json({ error: "ContextOS could not optimize this prompt right now. Please try again." });
   }
 });
 
-app.listen(port, () => console.log(`ContextOS API listening on port ${port}`));
+app.listen(port, () => console.log(`ContextOS API listening on port ${port} (Groq)`));
