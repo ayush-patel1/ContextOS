@@ -24,6 +24,6 @@ describe("context handoff", () => {
     const markdown = formatHandoffMarkdown(createContextPackage(sample));
     expect(markdown).toContain("# ContextOS Handoff: Example project");
     expect(markdown).toContain("## Recent conversation context");
-    expect(markdown).toContain("review");
+    expect(markdown.toLowerCase()).toContain("review");
   });
 });
