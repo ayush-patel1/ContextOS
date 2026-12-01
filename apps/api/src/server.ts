@@ -4,7 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import OpenAI from "openai";
-import { z } from "zod";
+import { optimizePromptSchema } from "./prompt-schema.js";
 
 const app = express();
 // Most production hosts place one trusted reverse proxy in front of the service.
@@ -25,12 +25,6 @@ app.use(cors({
 app.use(express.json({ limit: "32kb" }));
 app.use("/api/", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }));
 
-const schema = z.object({
-  prompt: z.string().trim().min(8).max(12_000),
-  mode: z.enum(["quick", "smart", "expert"]).default("smart"),
-  taskType: z.enum(["general", "coding", "writing", "research", "analysis"]).default("general"),
-  targetModel: z.string().max(80).optional()
-});
 
 const groqApiKey = process.env.GROQ_API_KEY;
 const groq = groqApiKey
@@ -51,7 +45,7 @@ app.get("/health/ready", (_req, res) => {
 });
 
 app.post("/api/v1/prompts/optimize", async (req, res) => {
-  const parsed = schema.safeParse(req.body);
+  const parsed = optimizePromptSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid prompt request.", details: parsed.error.flatten() });
   if (!groq) return res.status(503).json({ error: "Groq is not configured. Add GROQ_API_KEY to the API environment." });
 
