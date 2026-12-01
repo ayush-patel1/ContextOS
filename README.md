@@ -68,7 +68,7 @@ npm run build
 npm test
 ```
 
-## Current limitations
+## Demo\n\nA short animated product walkthrough is available as `contextos_demo_video.mp4` in the release assets when packaged for sharing. It is an illustrative feature walkthrough, not a live screen recording.\n\n## Current limitations
 
 - Prompt optimization requires a configured server-side Groq API key and available Groq quota.
 - The API currently has IP-based rate limiting, not account-based subscription quotas. Do not expose it as a public endpoint until authentication, usage accounting and abuse controls are implemented.
